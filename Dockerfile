@@ -1,3 +1,7 @@
 FROM node:20-alpine
 WORKDIR /app
-#CMD ["node", "--version"]
+COPY package*.json ./
+RUN apk add --no-cache git
+RUN npm install
+COPY . .
+EXPOSE 3000
