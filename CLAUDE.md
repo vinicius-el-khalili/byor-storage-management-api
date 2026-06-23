@@ -100,7 +100,6 @@ Pino and subsequent additions will be configured in `main.ts` and appropriate mo
 
 ## Important Notes
 
-- **Git history**: The `dist/` folder was initially committed but has since been removed from tracking (see `.gitignore`). All compiled files should be `.gitignore`'d going forward.
 - **Port**: Application runs on port 3000 by default
 - **NODE_ENV**: Defaults to `development` in docker-compose.yml
 - **Package Manager**: npm (not yarn or pnpm)
