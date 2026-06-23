@@ -1,5 +1,6 @@
 {
     "files.exclude": {
-        "**/.devcontainer": false
+        "**/.devcontainer": false,
+        "**/.docs": false
     }
 }
