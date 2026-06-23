@@ -1,9 +1,12 @@
 import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module';
 import { SwaggerModule, DocumentBuilder } from '@nestjs/swagger';
+import { Logger, LoggerErrorInterceptor } from 'nestjs-pino';
 
 async function bootstrap() {
-  const app = await NestFactory.create(AppModule);
+  const app = await NestFactory.create(AppModule,{
+    bufferLogs: true
+  });
   
   // swagger
   const config = new DocumentBuilder()
@@ -14,6 +17,13 @@ async function bootstrap() {
   const document = SwaggerModule.createDocument(app,config);
   SwaggerModule.setup("swagger",app,document);
 
+  // logger
+  app.useLogger(app.get(Logger));
+
+  // global interceptors
+  app.useGlobalInterceptors(new LoggerErrorInterceptor());
+
+  // app
   await app.listen(process.env.PORT ?? 3000);
 }
 bootstrap();
