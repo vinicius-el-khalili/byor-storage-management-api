@@ -2,16 +2,12 @@ import { HttpException, HttpStatus } from '@nestjs/common';
 import { StorageMovement, StorageMovementType } from '@prisma/client';
 import { StorageMovementService } from '../services/storageMovement.service';
 import { StorageMovementRepository } from '../repositories/storageMovement.repository';
-import { StoragePositionRepository } from '../../storagePosition/storagePosition.repository';
 
 describe('StorageMovementService', () => {
   let service: StorageMovementService;
   let repository: {
     findAll: jest.Mock;
     findById: jest.Mock;
-  };
-  let positionRepository: {
-    getItemPositionAtLocation: jest.Mock;
   };
 
   const ITEM_ID = '11111111-1111-1111-1111-111111111111';
@@ -34,12 +30,8 @@ describe('StorageMovementService', () => {
       findAll: jest.fn(),
       findById: jest.fn(),
     };
-    positionRepository = {
-      getItemPositionAtLocation: jest.fn(),
-    };
     service = new StorageMovementService(
       repository as unknown as StorageMovementRepository,
-      positionRepository as unknown as StoragePositionRepository,
     );
   });
 
@@ -102,39 +94,6 @@ describe('StorageMovementService', () => {
         expect(e).toBeInstanceOf(HttpException);
         expect((e as HttpException).message).toBe(
           'Failed to find StorageMovement | boom',
-        );
-        expect((e as HttpException).getStatus()).toBe(
-          HttpStatus.INTERNAL_SERVER_ERROR,
-        );
-      }
-    });
-  });
-
-  describe('getItemPositionAtLocation', () => {
-    it('returns the position from the position repository', async () => {
-      positionRepository.getItemPositionAtLocation.mockResolvedValue(70);
-
-      await expect(
-        service.getItemPositionAtLocation(ITEM_ID, LOCATION_ID),
-      ).resolves.toBe(70);
-      expect(positionRepository.getItemPositionAtLocation).toHaveBeenCalledWith(
-        ITEM_ID,
-        LOCATION_ID,
-      );
-    });
-
-    it('rethrows repository failures as an HttpException with context', async () => {
-      positionRepository.getItemPositionAtLocation.mockRejectedValue(
-        new Error('boom'),
-      );
-
-      try {
-        await service.getItemPositionAtLocation(ITEM_ID, LOCATION_ID);
-        fail('should have thrown');
-      } catch (e) {
-        expect(e).toBeInstanceOf(HttpException);
-        expect((e as HttpException).message).toBe(
-          'Failed to get item position at location | boom',
         );
         expect((e as HttpException).getStatus()).toBe(
           HttpStatus.INTERNAL_SERVER_ERROR,

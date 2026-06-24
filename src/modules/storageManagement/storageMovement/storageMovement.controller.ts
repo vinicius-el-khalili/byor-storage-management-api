@@ -1,7 +1,6 @@
-import { Controller, Get, Param, Query, ParseUUIDPipe } from '@nestjs/common';
+import { Controller, Get, Param, ParseUUIDPipe } from '@nestjs/common';
 import { StorageMovementService } from './services/storageMovement.service';
 import { StorageMovementResponseDto } from './dtos/StorageMovement.response.dto';
-import { ItemPositionResponseDto } from './dtos/ItemPosition.response.dto';
 
 @Controller('storage-movements')
 export class StorageMovementController {
@@ -13,18 +12,6 @@ export class StorageMovementController {
     return movements.map(
       (movement) => new StorageMovementResponseDto(movement),
     );
-  }
-
-  @Get('position')
-  async getItemPositionAtLocation(
-    @Query('itemId', ParseUUIDPipe) itemId: string,
-    @Query('locationId', ParseUUIDPipe) locationId: string,
-  ): Promise<ItemPositionResponseDto> {
-    const position = await this.service.getItemPositionAtLocation(
-      itemId,
-      locationId,
-    );
-    return new ItemPositionResponseDto(itemId, locationId, position);
   }
 
   @Get(':id')
