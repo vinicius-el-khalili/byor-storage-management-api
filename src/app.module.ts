@@ -1,6 +1,4 @@
 import { Module } from '@nestjs/common';
-import { AppController } from './app.controller';
-import { AppService } from './app.service';
 import { LoggerModule } from 'nestjs-pino';
 import { PrismaModule } from './modules/prisma/prisma.module';
 import { ExampleModule } from './modules/example/example.module';
@@ -24,7 +22,5 @@ import { ExampleModule } from './modules/example/example.module';
     PrismaModule,
     ExampleModule,
   ],
-  controllers: [AppController],
-  providers: [AppService],
 })
 export class AppModule {}
