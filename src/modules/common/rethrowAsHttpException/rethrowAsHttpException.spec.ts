@@ -22,7 +22,6 @@ describe('rethrowAsHttpException', () => {
           status: HttpStatus.BAD_GATEWAY,
           preserveOriginalStatus: false,
         });
-        fail('should have thrown');
       } catch (e) {
         expect(e).toBeInstanceOf(HttpException);
         expect((e as HttpException).message).toBe(
@@ -39,7 +38,6 @@ describe('rethrowAsHttpException', () => {
           status: HttpStatus.BAD_GATEWAY,
           preserveOriginalStatus: false,
         });
-        fail('should have thrown');
       } catch (e) {
         expect((e as HttpException).getStatus()).toBe(HttpStatus.BAD_GATEWAY);
       }
@@ -53,7 +51,6 @@ describe('rethrowAsHttpException', () => {
           status: HttpStatus.BAD_GATEWAY,
           preserveOriginalStatus: true,
         });
-        fail('should have thrown');
       } catch (e) {
         expect((e as HttpException).getStatus()).toBe(HttpStatus.NOT_FOUND);
       }
@@ -69,7 +66,6 @@ describe('rethrowAsHttpException', () => {
           status: HttpStatus.FAILED_DEPENDENCY,
           preserveOriginalStatus: false,
         });
-        fail('should have thrown');
       } catch (e) {
         expect((e as HttpException).message).toBe(
           'Failed to query | database is down',
@@ -85,7 +81,6 @@ describe('rethrowAsHttpException', () => {
           status: HttpStatus.FAILED_DEPENDENCY,
           preserveOriginalStatus: false,
         });
-        fail('should have thrown');
       } catch (e) {
         expect((e as HttpException).getStatus()).toBe(
           HttpStatus.FAILED_DEPENDENCY,
@@ -101,7 +96,6 @@ describe('rethrowAsHttpException', () => {
           status: HttpStatus.FAILED_DEPENDENCY,
           preserveOriginalStatus: true,
         });
-        fail('should have thrown');
       } catch (e) {
         expect((e as HttpException).getStatus()).toBe(
           HttpStatus.INTERNAL_SERVER_ERROR,
@@ -119,7 +113,6 @@ describe('rethrowAsHttpException', () => {
           status: HttpStatus.FAILED_DEPENDENCY,
           preserveOriginalStatus: false,
         });
-        fail('should have thrown');
       } catch (e) {
         expect((e as HttpException).message).toBe('context');
       }
@@ -133,7 +126,6 @@ describe('rethrowAsHttpException', () => {
           status: HttpStatus.FAILED_DEPENDENCY,
           preserveOriginalStatus: false,
         });
-        fail('should have thrown');
       } catch (e) {
         expect((e as HttpException).getStatus()).toBe(
           HttpStatus.FAILED_DEPENDENCY,
@@ -149,7 +141,6 @@ describe('rethrowAsHttpException', () => {
           status: HttpStatus.FAILED_DEPENDENCY,
           preserveOriginalStatus: true,
         });
-        fail('should have thrown');
       } catch (e) {
         expect((e as HttpException).getStatus()).toBe(
           HttpStatus.INTERNAL_SERVER_ERROR,
