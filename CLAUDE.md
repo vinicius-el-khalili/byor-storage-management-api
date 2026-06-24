@@ -98,14 +98,15 @@ Architectural decisions are documented in `.docs/adr/`. Each ADR captures:
 
 This allows future contributors to understand the "why" behind design choices.
 
-## Planned Additions
+## Implemented Features
 
-The project is a work-in-progress with the following priorities:
+The project currently includes:
 
-1. ✅ **Swagger/OpenAPI** — API documentation (done)
-2. ✅ **Pino logger** — Structured logging (JSON format, production-ready) (done)
-3. **ValidationPipe** — Global request validation
-4. **PostgreSQL + Prisma** — Persistent data layer
+1. ✅ **Swagger/OpenAPI** — API documentation
+2. ✅ **Pino logger** — Structured logging (JSON format, production-ready)
+3. ✅ **ValidationPipe** — Global request validation configured
+4. ✅ **PostgreSQL** — Dockerized PostgreSQL database (docker-compose orchestration)
+5. ✅ **Response DTO Convention** — Standardized response DTOs for API consistency
 
 Next features will be configured in appropriate modules as development progresses.
 
