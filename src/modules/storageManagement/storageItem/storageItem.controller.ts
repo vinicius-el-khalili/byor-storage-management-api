@@ -2,12 +2,14 @@ import {
   Controller,
   Get,
   Post,
+  Patch,
   Param,
   Body,
   ParseUUIDPipe,
 } from '@nestjs/common';
 import { StorageItemService } from './storageItem.service';
 import { CreateStorageItemRequestDto } from './dtos/CreateStorageItem.request.dto';
+import { UpdateStorageItemRequestDto } from './dtos/UpdateStorageItem.request.dto';
 import { StorageItemResponseDto } from './dtos/StorageItem.response.dto';
 
 @Controller('storage-items')
@@ -39,6 +41,15 @@ export class StorageItemController {
     @Param('id', ParseUUIDPipe) id: string,
   ): Promise<StorageItemResponseDto> {
     const item = await this.service.findById(id);
+    return new StorageItemResponseDto(item);
+  }
+
+  @Patch(':id')
+  async update(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() dto: UpdateStorageItemRequestDto,
+  ): Promise<StorageItemResponseDto> {
+    const item = await this.service.update(id, dto);
     return new StorageItemResponseDto(item);
   }
 }

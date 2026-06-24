@@ -3,6 +3,7 @@ import { StorageItem } from '@prisma/client';
 import { StorageItemService } from '../storageItem.service';
 import { StorageItemRepository } from '../storageItem.repository';
 import { CreateStorageItemRequestDto } from '../dtos/CreateStorageItem.request.dto';
+import { UpdateStorageItemRequestDto } from '../dtos/UpdateStorageItem.request.dto';
 
 describe('StorageItemService', () => {
   let service: StorageItemService;
@@ -11,6 +12,7 @@ describe('StorageItemService', () => {
     create: jest.Mock;
     findById: jest.Mock;
     findBySku: jest.Mock;
+    update: jest.Mock;
   };
 
   const item: StorageItem = {
@@ -26,6 +28,7 @@ describe('StorageItemService', () => {
       create: jest.fn(),
       findById: jest.fn(),
       findBySku: jest.fn(),
+      update: jest.fn(),
     };
     service = new StorageItemService(
       repository as unknown as StorageItemRepository,
@@ -160,6 +163,54 @@ describe('StorageItemService', () => {
         expect(e).toBeInstanceOf(HttpException);
         expect((e as HttpException).message).toBe(
           'Failed to find StorageItem | boom',
+        );
+        expect((e as HttpException).getStatus()).toBe(
+          HttpStatus.INTERNAL_SERVER_ERROR,
+        );
+      }
+    });
+  });
+
+  describe('update', () => {
+    const dto: UpdateStorageItemRequestDto = { name: 'Renamed Widget' };
+    const updated: StorageItem = { ...item, name: dto.name };
+
+    it('updates the name when the item exists', async () => {
+      repository.findById.mockResolvedValue(item);
+      repository.update.mockResolvedValue(updated);
+
+      await expect(service.update(item.id, dto)).resolves.toEqual(updated);
+      expect(repository.findById).toHaveBeenCalledWith(item.id);
+      expect(repository.update).toHaveBeenCalledWith(item.id, dto);
+    });
+
+    it('throws a 404 (status preserved) and does not update when the item is not found', async () => {
+      repository.findById.mockResolvedValue(null);
+
+      try {
+        await service.update('missing-id', dto);
+        fail('should have thrown');
+      } catch (e) {
+        expect(e).toBeInstanceOf(HttpException);
+        expect((e as HttpException).getStatus()).toBe(HttpStatus.NOT_FOUND);
+        expect((e as HttpException).message).toBe(
+          'Failed to update StorageItem | StorageItem with id missing-id not found',
+        );
+      }
+      expect(repository.update).not.toHaveBeenCalled();
+    });
+
+    it('rethrows repository failures as an HttpException with context', async () => {
+      repository.findById.mockResolvedValue(item);
+      repository.update.mockRejectedValue(new Error('boom'));
+
+      try {
+        await service.update(item.id, dto);
+        fail('should have thrown');
+      } catch (e) {
+        expect(e).toBeInstanceOf(HttpException);
+        expect((e as HttpException).message).toBe(
+          'Failed to update StorageItem | boom',
         );
         expect((e as HttpException).getStatus()).toBe(
           HttpStatus.INTERNAL_SERVER_ERROR,

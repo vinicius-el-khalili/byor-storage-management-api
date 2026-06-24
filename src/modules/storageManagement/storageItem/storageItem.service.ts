@@ -2,6 +2,7 @@ import { HttpStatus, Injectable, NotFoundException } from '@nestjs/common';
 import { StorageItem } from '@prisma/client';
 import { StorageItemRepository } from './storageItem.repository';
 import { CreateStorageItemRequestDto } from './dtos/CreateStorageItem.request.dto';
+import { UpdateStorageItemRequestDto } from './dtos/UpdateStorageItem.request.dto';
 import { rethrowAsHttpException } from '../../common/rethrowAsHttpException/rethrowAsHttpException';
 
 @Injectable()
@@ -62,6 +63,26 @@ export class StorageItemService {
       rethrowAsHttpException({
         error,
         message: 'Failed to find StorageItem',
+        status: HttpStatus.FAILED_DEPENDENCY,
+        preserveOriginalStatus: true,
+      });
+    }
+  }
+
+  async update(
+    id: string,
+    dto: UpdateStorageItemRequestDto,
+  ): Promise<StorageItem> {
+    try {
+      const existing = await this.repository.findById(id);
+      if (!existing) {
+        throw new NotFoundException(`StorageItem with id ${id} not found`);
+      }
+      return await this.repository.update(id, dto);
+    } catch (error) {
+      rethrowAsHttpException({
+        error,
+        message: 'Failed to update StorageItem',
         status: HttpStatus.FAILED_DEPENDENCY,
         preserveOriginalStatus: true,
       });
