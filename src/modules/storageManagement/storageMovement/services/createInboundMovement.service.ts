@@ -57,7 +57,7 @@ export class CreateInboundMovementService {
     } catch (error) {
       rethrowAsHttpException({
         error,
-        message: 'Failed to validate INBOUND movement',
+        message: 'Failed to validate inbound movement',
         status: HttpStatus.BAD_REQUEST,
         preserveOriginalStatus: true,
       });
