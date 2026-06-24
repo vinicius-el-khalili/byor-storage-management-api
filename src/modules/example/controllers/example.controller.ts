@@ -16,20 +16,23 @@ export class ExampleController {
 
   @Get()
   async findAll(): Promise<ExampleResponseDto[]> {
-    return this.service.findAll();
+    const examples = await this.service.findAll();
+    return examples.map((example) => new ExampleResponseDto(example));
   }
 
   @Post()
   async create(
     @Body() dto: CreateExampleRequestDto,
   ): Promise<ExampleResponseDto> {
-    return this.service.create(dto);
+    const example = await this.service.create(dto);
+    return new ExampleResponseDto(example);
   }
 
   @Get(':id')
   async findById(
     @Param('id', ParseIntPipe) id: number,
   ): Promise<ExampleResponseDto> {
-    return this.service.findById(id);
+    const example = await this.service.findById(id);
+    return new ExampleResponseDto(example);
   }
 }
