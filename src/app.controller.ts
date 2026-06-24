@@ -1,6 +1,6 @@
 import { Body, Controller, Get, Post } from '@nestjs/common';
 import { AppService } from './app.service';
-import { CreateExampleDto } from './dto/create-example.dto';
+import { CreateExampleDto, ExampleResponseDto } from './dto/create-example.dto';
 
 @Controller()
 export class AppController {
@@ -12,7 +12,11 @@ export class AppController {
   }
 
   @Post('example')
-  createExample(@Body() dto: CreateExampleDto): CreateExampleDto {
-    return dto;
+  createExample(@Body() dto: CreateExampleDto): ExampleResponseDto {
+    const response = new ExampleResponseDto({
+      ...dto,
+      createdAt: new Date(),
+    });
+    return response;
   }
 }

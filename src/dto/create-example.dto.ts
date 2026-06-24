@@ -12,3 +12,22 @@ export class CreateExampleDto {
   @Min(18)
   age?: number;
 }
+
+export class ExampleResponseDto {
+  name: string;
+  email: string;
+  age: number | null;
+  createdAt: Date;
+
+  constructor(args: {
+    name: string;
+    email: string;
+    age?: number;
+    createdAt: Date;
+  }) {
+    this.name = args.name;
+    this.email = args.email;
+    this.age = args.age ?? null;
+    this.createdAt = args.createdAt;
+  }
+}
