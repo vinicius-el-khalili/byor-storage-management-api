@@ -6,6 +6,7 @@ import { ExampleModule } from './modules/example/example.module';
 import { StorageItemModule } from './modules/storageManagement/storageItem/storageItem.module';
 import { StorageLocationModule } from './modules/storageManagement/storageLocation/storageLocation.module';
 import { StorageMovementModule } from './modules/storageManagement/storageMovement/storageMovement.module';
+import { StoragePositionModule } from './modules/storageManagement/storagePosition/storagePosition.module';
 import { AuthModule } from './modules/auth/auth.module';
 import { validate } from './validators/env.validation';
 
@@ -28,6 +29,7 @@ import { validate } from './validators/env.validation';
     StorageItemModule,
     StorageLocationModule,
     StorageMovementModule,
+    StoragePositionModule,
     AuthModule,
   ],
 })

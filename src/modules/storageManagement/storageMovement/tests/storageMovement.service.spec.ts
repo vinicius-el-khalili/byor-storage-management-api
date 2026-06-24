@@ -2,12 +2,15 @@ import { HttpException, HttpStatus } from '@nestjs/common';
 import { StorageMovement, StorageMovementType } from '@prisma/client';
 import { StorageMovementService } from '../services/storageMovement.service';
 import { StorageMovementRepository } from '../repositories/storageMovement.repository';
+import { StoragePositionRepository } from '../../storagePosition/storagePosition.repository';
 
 describe('StorageMovementService', () => {
   let service: StorageMovementService;
   let repository: {
     findAll: jest.Mock;
     findById: jest.Mock;
+  };
+  let positionRepository: {
     getItemPositionAtLocation: jest.Mock;
   };
 
@@ -30,10 +33,13 @@ describe('StorageMovementService', () => {
     repository = {
       findAll: jest.fn(),
       findById: jest.fn(),
+    };
+    positionRepository = {
       getItemPositionAtLocation: jest.fn(),
     };
     service = new StorageMovementService(
       repository as unknown as StorageMovementRepository,
+      positionRepository as unknown as StoragePositionRepository,
     );
   });
 
@@ -105,20 +111,22 @@ describe('StorageMovementService', () => {
   });
 
   describe('getItemPositionAtLocation', () => {
-    it('returns the position from the repository', async () => {
-      repository.getItemPositionAtLocation.mockResolvedValue(70);
+    it('returns the position from the position repository', async () => {
+      positionRepository.getItemPositionAtLocation.mockResolvedValue(70);
 
       await expect(
         service.getItemPositionAtLocation(ITEM_ID, LOCATION_ID),
       ).resolves.toBe(70);
-      expect(repository.getItemPositionAtLocation).toHaveBeenCalledWith(
+      expect(positionRepository.getItemPositionAtLocation).toHaveBeenCalledWith(
         ITEM_ID,
         LOCATION_ID,
       );
     });
 
     it('rethrows repository failures as an HttpException with context', async () => {
-      repository.getItemPositionAtLocation.mockRejectedValue(new Error('boom'));
+      positionRepository.getItemPositionAtLocation.mockRejectedValue(
+        new Error('boom'),
+      );
 
       try {
         await service.getItemPositionAtLocation(ITEM_ID, LOCATION_ID);

@@ -1,11 +1,15 @@
 import { HttpStatus, Injectable, NotFoundException } from '@nestjs/common';
 import { StorageMovement } from '@prisma/client';
 import { StorageMovementRepository } from '../repositories/storageMovement.repository';
+import { StoragePositionRepository } from '../../storagePosition/storagePosition.repository';
 import { rethrowAsHttpException } from '../../../common/rethrowAsHttpException/rethrowAsHttpException';
 
 @Injectable()
 export class StorageMovementService {
-  constructor(private repository: StorageMovementRepository) {}
+  constructor(
+    private repository: StorageMovementRepository,
+    private positionRepository: StoragePositionRepository,
+  ) {}
 
   async findAll(): Promise<StorageMovement[]> {
     try {
@@ -42,7 +46,7 @@ export class StorageMovementService {
     locationId: string,
   ): Promise<number> {
     try {
-      return await this.repository.getItemPositionAtLocation(
+      return await this.positionRepository.getItemPositionAtLocation(
         itemId,
         locationId,
       );
