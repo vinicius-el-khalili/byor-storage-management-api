@@ -12,8 +12,50 @@ datasource db {
 }
 
 model Example {
-  id        Int     @id @default(autoincrement())
+  id        Int      @id @default(autoincrement())
   name      String
-  email     String  @unique
+  email     String   @unique
   createdAt DateTime @default(now())
+}
+
+model StorageLocation {
+  id        String   @id @default(uuid())
+  code      String   @unique
+  name      String
+  createdAt DateTime @default(now())
+
+  originMovements      StorageMovement[] @relation("OriginLocation")
+  destinationMovements StorageMovement[] @relation("DestinationLocation")
+}
+
+model StorageItem {
+  id        String            @id @default(uuid())
+  sku       String            @unique
+  name      String
+  createdAt DateTime          @default(now())
+  movements StorageMovement[]
+}
+
+enum StorageMovementType {
+  INBOUND   // origin = null, destination set
+  OUTBOUND  // origin set, destination = null
+  TRANSFER  // origin and destination set
+}
+
+model StorageMovement {
+  id                    String              @id @default(uuid())
+  type                  StorageMovementType
+  itemId                String
+  originLocationId      String?
+  destinationLocationId String?
+  quantity              Int
+  idempotencyKey        String              @unique
+  createdAt             DateTime            @default(now())
+
+  item                StorageItem      @relation(fields: [itemId], references: [id])
+  originLocation      StorageLocation? @relation("OriginLocation", fields: [originLocationId], references: [id])
+  destinationLocation StorageLocation? @relation("DestinationLocation", fields: [destinationLocationId], references: [id])
+
+  @@index([itemId, originLocationId])
+  @@index([itemId, destinationLocationId])
 }
