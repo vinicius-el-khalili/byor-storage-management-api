@@ -23,6 +23,16 @@ async function bootstrap() {
     .setTitle('TestAPI')
     .setDescription('TestAPI Documentation')
     .setVersion('1.0')
+    .addBearerAuth(
+      {
+        type: 'http',
+        scheme: 'bearer',
+        bearerFormat: 'JWT',
+        description: 'Enter the JWT access token',
+      },
+      'access-token',
+    )
+    .addSecurityRequirements('access-token')
     .build();
   const document = SwaggerModule.createDocument(app, config);
   SwaggerModule.setup('swagger', app, document);
