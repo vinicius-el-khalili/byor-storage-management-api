@@ -3,6 +3,7 @@ import { AppController } from './app.controller';
 import { AppService } from './app.service';
 import { LoggerModule } from 'nestjs-pino';
 import { PrismaModule } from './modules/prisma/prisma.module';
+import { ExampleModule } from './modules/example/example.module';
 
 @Module({
   imports: [
@@ -21,6 +22,7 @@ import { PrismaModule } from './modules/prisma/prisma.module';
       },
     }),
     PrismaModule,
+    ExampleModule,
   ],
   controllers: [AppController],
   providers: [AppService],
