@@ -23,23 +23,26 @@ model StorageLocation {
   code      String   @unique
   name      String
   createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
   originMovements      StorageMovement[] @relation("OriginLocation")
   destinationMovements StorageMovement[] @relation("DestinationLocation")
 }
 
 model StorageItem {
-  id        String            @id @default(uuid())
-  sku       String            @unique
+  id        String   @id @default(uuid())
+  sku       String   @unique
   name      String
-  createdAt DateTime          @default(now())
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
   movements StorageMovement[]
 }
 
 enum StorageMovementType {
-  INBOUND   // origin = null, destination set
-  OUTBOUND  // origin set, destination = null
-  TRANSFER  // origin and destination set
+  INBOUND // origin = null, destination set
+  OUTBOUND // origin set, destination = null
+  TRANSFER // origin and destination set
 }
 
 model StorageMovement {
@@ -51,6 +54,7 @@ model StorageMovement {
   quantity              Int
   idempotencyKey        String              @unique
   createdAt             DateTime            @default(now())
+  updatedAt             DateTime            @updatedAt
 
   item                StorageItem      @relation(fields: [itemId], references: [id])
   originLocation      StorageLocation? @relation("OriginLocation", fields: [originLocationId], references: [id])
