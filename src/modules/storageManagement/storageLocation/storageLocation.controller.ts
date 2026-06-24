@@ -19,7 +19,9 @@ export class StorageLocationController {
   @Get()
   async findAll(): Promise<StorageLocationResponseDto[]> {
     const locations = await this.service.findAll();
-    return locations.map((location) => new StorageLocationResponseDto(location));
+    return locations.map(
+      (location) => new StorageLocationResponseDto(location),
+    );
   }
 
   @Post()

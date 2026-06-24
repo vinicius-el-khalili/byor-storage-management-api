@@ -22,9 +22,7 @@ export class StorageLocationService {
     }
   }
 
-  async create(
-    dto: CreateStorageLocationRequestDto,
-  ): Promise<StorageLocation> {
+  async create(dto: CreateStorageLocationRequestDto): Promise<StorageLocation> {
     try {
       return await this.repository.create(dto);
     } catch (error) {
