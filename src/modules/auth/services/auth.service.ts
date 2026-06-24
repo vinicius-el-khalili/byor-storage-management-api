@@ -27,7 +27,7 @@ export class AuthService {
     }
 
     const payload: JwtPayload = { sub: username, username };
-    this.logger.log(`User ${username} authenticated`)
+    this.logger.log(`User ${username} authenticated`);
     return this.jwtService.sign(payload);
   }
 }
