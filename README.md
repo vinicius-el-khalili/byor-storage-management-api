@@ -39,7 +39,7 @@ Uma vez carregado, a API pode ser acessada nas seguintes URLs:
 
 - **API** → http://localhost:3000
 - **Documentação no Swagger** → http://localhost:3000/swagger
-- **PostgreSQL** → postgresql://postgres:postgres@postgres:5432/postgres 
+- **PostgreSQL** → postgresql://postgres:postgres@localhost:5432/postgres 
 
 
 ## Autenticação
@@ -52,7 +52,7 @@ password: admin
 Caso queira acessar o banco de dados diretamente pela sua ferramenta de escolha, o mesmo estará acessível em:
 
 ```
-postgresql://postgres:postgres@postgres:5432/postgres
+postgresql://postgres:postgres@localhost:5432/postgres
 username: postgres
 password: postgres
 ```
@@ -71,29 +71,35 @@ npm run lint        # lint
 npm run lint:fix    # lint fix
 ```
 
-Caso prefira acessar o ambiente de desenvolvimento sem o DevContainers, a build de desenvolvimento pode ser construída via Docker
+Caso prefira acessar o ambiente de desenvolvimento sem o DevContainers, a build de desenvolvimento pode ser construída via Docker:
 
 ```bash
 docker compose -f docker-compose.dev.yml up -d
 ```
 
+Em seguida, acesse o shell do container para operar o ambiente com os mesmos comandos acima (`npm run start:dev`, `npm run seed`, etc.):
+
+```bash
+docker compose -f docker-compose.dev.yml exec app sh
+```
+
 ## Modelo de domínio
 
-Neste projeto, foram utilizadas três entidades do banco para representar uma modelagem simplificada de um domínio de estoque, com operações fundametais básicas em qualquer sistema de estoque:
+Neste projeto, foram utilizadas três entidades do banco para representar uma modelagem simplificada de um domínio de estoque, com operações fundamentais básicas em qualquer sistema de estoque:
 
 - **Itens de estoque**, representados pela tabela `StorageItem`
 - **Locais de estoque**, representados pela tabela `StorageLocation`
 - **Movimentos de estoque**, representados pela tabela `StorageMovement`
 
-![alt text](.docs/img/image.png)
+![Diagrama do modelo de dados](.docs/img/image.png)
 
 Cada movimento representa a circulação de um único item com uma dada quantidade, transitando entre locais de estoque através de três tipos de movimentação:
 
 - **Inbound**: Entrada de itens em um local de estoque, vindos de um ambiente externo ao sistema (_ex.: compra de material_).
 - **Outbound**: Saída de itens de um local de estoque, para um ambiente externo (_ex: venda de material_).
-- **Transference**: Transferência de itens entre dois locais de estoque registrados no sistema.
+- **Transfer**: Transferência de itens entre dois locais de estoque registrados no sistema.
 
-Além dessas entidades, há também o cálculo dinâmico da **posição de estoque** de itens e locais, inferida por iteração sobre todos os movimentos de estoque registrados, sem representação direta no banco de dados.
+Além dessas entidades, há também o cálculo dinâmico da **posição de estoque** de itens e locais, inferida por agregação sobre todos os movimentos de estoque registrados, sem representação direta no banco de dados.
 
 ## Endpoints principais
 
