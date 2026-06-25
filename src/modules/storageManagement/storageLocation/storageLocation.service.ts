@@ -5,15 +5,15 @@ import { CreateStorageLocationRequestDto } from './dtos/CreateStorageLocation.re
 import { UpdateStorageLocationRequestDto } from './dtos/UpdateStorageLocation.request.dto';
 import {
   ItemPosition,
-  StoragePositionRepository,
-} from '../storagePosition/storagePosition.repository';
+  StoragePositionService,
+} from '../storagePosition/storagePosition.service';
 import { rethrowAsHttpException } from '../../common/rethrowAsHttpException/rethrowAsHttpException';
 
 @Injectable()
 export class StorageLocationService {
   constructor(
     private repository: StorageLocationRepository,
-    private positionRepository: StoragePositionRepository,
+    private positionService: StoragePositionService,
   ) {}
 
   async findAll(): Promise<StorageLocation[]> {
@@ -106,7 +106,7 @@ export class StorageLocationService {
       if (!location) {
         throw new NotFoundException(`StorageLocation with id ${id} not found`);
       }
-      const items = await this.positionRepository.getLocationPositions(id);
+      const items = await this.positionService.getLocationPositions(id);
       return { location, items };
     } catch (error) {
       rethrowAsHttpException({

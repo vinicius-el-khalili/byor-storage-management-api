@@ -4,7 +4,7 @@ import { StorageLocationService } from '../storageLocation.service';
 import { StorageLocationRepository } from '../storageLocation.repository';
 import { CreateStorageLocationRequestDto } from '../dtos/CreateStorageLocation.request.dto';
 import { UpdateStorageLocationRequestDto } from '../dtos/UpdateStorageLocation.request.dto';
-import { StoragePositionRepository } from '../../storagePosition/storagePosition.repository';
+import { StoragePositionService } from '../../storagePosition/storagePosition.service';
 
 describe('StorageLocationService', () => {
   let service: StorageLocationService;
@@ -15,7 +15,7 @@ describe('StorageLocationService', () => {
     findByCode: jest.Mock;
     update: jest.Mock;
   };
-  let positionRepository: {
+  let positionService: {
     getLocationPositions: jest.Mock;
   };
 
@@ -35,12 +35,12 @@ describe('StorageLocationService', () => {
       findByCode: jest.fn(),
       update: jest.fn(),
     };
-    positionRepository = {
+    positionService = {
       getLocationPositions: jest.fn(),
     };
     service = new StorageLocationService(
       repository as unknown as StorageLocationRepository,
-      positionRepository as unknown as StoragePositionRepository,
+      positionService as unknown as StoragePositionService,
     );
   });
 
@@ -238,13 +238,13 @@ describe('StorageLocationService', () => {
 
     it('returns the location with its positions when it exists', async () => {
       repository.findById.mockResolvedValue(location);
-      positionRepository.getLocationPositions.mockResolvedValue(positions);
+      positionService.getLocationPositions.mockResolvedValue(positions);
 
       await expect(service.getLocationPositions(location.id)).resolves.toEqual({
         location,
         items: positions,
       });
-      expect(positionRepository.getLocationPositions).toHaveBeenCalledWith(
+      expect(positionService.getLocationPositions).toHaveBeenCalledWith(
         location.id,
       );
     });
@@ -262,14 +262,12 @@ describe('StorageLocationService', () => {
           'Failed to get StorageLocation positions | StorageLocation with id missing-id not found',
         );
       }
-      expect(positionRepository.getLocationPositions).not.toHaveBeenCalled();
+      expect(positionService.getLocationPositions).not.toHaveBeenCalled();
     });
 
     it('rethrows repository failures as an HttpException with context', async () => {
       repository.findById.mockResolvedValue(location);
-      positionRepository.getLocationPositions.mockRejectedValue(
-        new Error('boom'),
-      );
+      positionService.getLocationPositions.mockRejectedValue(new Error('boom'));
 
       try {
         await service.getLocationPositions(location.id);

@@ -1,7 +1,7 @@
 import { ConflictException, HttpStatus, Injectable } from '@nestjs/common';
 import { StorageMovement, StorageMovementType } from '@prisma/client';
 import { StorageMovementRepository } from '../repositories/storageMovement.repository';
-import { StoragePositionRepository } from '../../storagePosition/storagePosition.repository';
+import { StoragePositionService } from '../../storagePosition/storagePosition.service';
 import { rethrowAsHttpException } from '../../../common/rethrowAsHttpException/rethrowAsHttpException';
 import { StorageLocationService } from '../../storageLocation/storageLocation.service';
 import { StorageItemService } from '../../storageItem/storageItem.service';
@@ -17,7 +17,7 @@ interface CreateOutboundMovementInput {
 export class CreateOutboundMovementService {
   constructor(
     private readonly storageMovementRepository: StorageMovementRepository,
-    private readonly storagePositionRepository: StoragePositionRepository,
+    private readonly storagePositionService: StoragePositionService,
     private readonly storageLocationService: StorageLocationService,
     private readonly storageItemService: StorageItemService,
   ) {}
@@ -57,7 +57,7 @@ export class CreateOutboundMovementService {
         );
       }
       const itemPositionAtStorageLocation =
-        await this.storagePositionRepository.getItemPositionAtLocation(
+        await this.storagePositionService.getItemPositionAtLocation(
           args.itemId,
           args.originLocationId,
         );

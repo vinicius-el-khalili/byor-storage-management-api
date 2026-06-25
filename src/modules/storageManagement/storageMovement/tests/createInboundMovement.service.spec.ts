@@ -79,7 +79,7 @@ describe('CreateInboundMovementService', () => {
       expect(e).toBeInstanceOf(HttpException);
       expect((e as HttpException).getStatus()).toBe(HttpStatus.NOT_FOUND);
       expect((e as HttpException).message).toBe(
-        `Failed to create inbound movement | Failed to validate INBOUND movement | StorageLocation with id ${LOCATION_ID} not found`,
+        `Failed to create inbound movement | Failed to validate inbound movement | StorageLocation with id ${LOCATION_ID} not found`,
       );
     }
     expect(itemService.findById).not.toHaveBeenCalled();
@@ -99,7 +99,7 @@ describe('CreateInboundMovementService', () => {
       expect(e).toBeInstanceOf(HttpException);
       expect((e as HttpException).getStatus()).toBe(HttpStatus.NOT_FOUND);
       expect((e as HttpException).message).toBe(
-        `Failed to create inbound movement | Failed to validate INBOUND movement | StorageItem with id ${ITEM_ID} not found`,
+        `Failed to create inbound movement | Failed to validate inbound movement | StorageItem with id ${ITEM_ID} not found`,
       );
     }
     expect(repository.findByIdempotencyKey).not.toHaveBeenCalled();
@@ -118,7 +118,7 @@ describe('CreateInboundMovementService', () => {
       expect(e).toBeInstanceOf(HttpException);
       expect((e as HttpException).getStatus()).toBe(HttpStatus.CONFLICT);
       expect((e as HttpException).message).toBe(
-        'Failed to create inbound movement | Failed to validate INBOUND movement | A storageMovement with idempotencyKey key-1 already exists',
+        'Failed to create inbound movement | Failed to validate inbound movement | A storageMovement with idempotencyKey key-1 already exists',
       );
     }
     expect(repository.create).not.toHaveBeenCalled();
