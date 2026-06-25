@@ -8,14 +8,17 @@ import {
 } from '@nestjs/common';
 import { StorageMovementService } from './services/storageMovement.service';
 import { CreateInboundMovementService } from './services/createInboundMovement.service';
+import { CreateOutboundMovementService } from './services/createOutboundMovement.service';
 import { StorageMovementResponseDto } from './dtos/StorageMovement.response.dto';
 import { CreateInboundMovementRequestDto } from './dtos/CreateInboundMovement.request.dto';
+import { CreateOutboundMovementRequestDto } from './dtos/CreateOutboundMovement.request.dto';
 
 @Controller('storage-movements')
 export class StorageMovementController {
   constructor(
     private service: StorageMovementService,
     private createInboundMovementService: CreateInboundMovementService,
+    private createOutboundMovementService: CreateOutboundMovementService,
   ) {}
 
   @Get()
@@ -31,6 +34,14 @@ export class StorageMovementController {
     @Body() dto: CreateInboundMovementRequestDto,
   ): Promise<StorageMovementResponseDto> {
     const movement = await this.createInboundMovementService.create(dto);
+    return new StorageMovementResponseDto(movement);
+  }
+
+  @Post('outbound')
+  async createOutbound(
+    @Body() dto: CreateOutboundMovementRequestDto,
+  ): Promise<StorageMovementResponseDto> {
+    const movement = await this.createOutboundMovementService.create(dto);
     return new StorageMovementResponseDto(movement);
   }
 
