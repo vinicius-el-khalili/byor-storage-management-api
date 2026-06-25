@@ -1,9 +1,9 @@
-version: '3.8'
+name: infleet
 
 services:
   postgres:
     image: postgres:16-alpine
-    container_name: db
+    container_name: infleet-db
     env_file: .env
     environment:
       POSTGRES_USER: ${DB_USER}
@@ -21,25 +21,21 @@ services:
       timeout: 5s
       retries: 5
 
-  app:
-    build: .
-    container_name: app_dev
+  api:
+    build:
+      context: .
+      target: runner
+    container_name: infleet-api
     depends_on:
       postgres:
         condition: service_healthy
-    volumes:
-      - .:/app
-      - /app/node_modules
-    stdin_open: true
-    tty: true
     ports:
-      - "3000:3000"
+      - "${PORT}:3000"
     env_file: .env
     environment:
-      - NODE_ENV=development
+      SEED_ON_START: "true"
     networks:
       - app_network
-    command: /bin/sh -i
 
 volumes:
   postgres_data:

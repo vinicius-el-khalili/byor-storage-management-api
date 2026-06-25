@@ -1,6 +1,6 @@
 {
     "name": "app",
-    "dockerComposeFile": "../docker-compose.yml",
+    "dockerComposeFile": "../docker-compose.dev.yml",
     "service": "app",
     "workspaceFolder": "/app"
 }
