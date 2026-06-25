@@ -2,7 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../../prisma/prisma.service';
 import { handlePrismaError } from '../../prisma/prisma.errors';
 import { ItemPosition } from './types/itemPosition';
-import { LocationPosition } from './types/locationPosition';
+import { ItemPositionByLocation } from './types/itemPositionByLocation';
 
 @Injectable()
 export class StoragePositionRepository {
@@ -69,7 +69,7 @@ export class StoragePositionRepository {
     }
   }
 
-  async getItemPositions(itemId: string): Promise<LocationPosition[]> {
+  async getItemPositions(itemId: string): Promise<ItemPositionByLocation[]> {
     try {
       const [locations, incoming, outgoing] = await this.prisma.$transaction([
         this.prisma.storageLocation.findMany(),

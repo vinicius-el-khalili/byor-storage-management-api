@@ -1,4 +1,4 @@
-export interface LocationPosition {
+export interface ItemPositionByLocation {
   locationId: string;
   code: string;
   name: string;
