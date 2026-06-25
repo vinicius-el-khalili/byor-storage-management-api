@@ -1,11 +1,7 @@
 import { HttpStatus, Injectable } from '@nestjs/common';
 import { rethrowAsHttpException } from '../../common/rethrowAsHttpException/rethrowAsHttpException';
-import {
-  ItemPosition,
-  StoragePositionRepository,
-} from './storagePosition.repository';
-
-export type { ItemPosition };
+import { StoragePositionRepository } from './storagePosition.repository';
+import { ItemPosition } from './types/itemPosition';
 
 @Injectable()
 export class StoragePositionService {

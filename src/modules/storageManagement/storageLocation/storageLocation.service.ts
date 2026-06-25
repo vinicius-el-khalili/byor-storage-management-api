@@ -3,10 +3,8 @@ import { StorageLocation } from '@prisma/client';
 import { StorageLocationRepository } from './storageLocation.repository';
 import { CreateStorageLocationRequestDto } from './dtos/CreateStorageLocation.request.dto';
 import { UpdateStorageLocationRequestDto } from './dtos/UpdateStorageLocation.request.dto';
-import {
-  ItemPosition,
-  StoragePositionService,
-} from '../storagePosition/storagePosition.service';
+import { StoragePositionService } from '../storagePosition/storagePosition.service';
+import { ItemPosition } from '../storagePosition/types/itemPosition';
 import { rethrowAsHttpException } from '../../common/rethrowAsHttpException/rethrowAsHttpException';
 
 @Injectable()

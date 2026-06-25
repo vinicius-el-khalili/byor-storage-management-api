@@ -1,13 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../../prisma/prisma.service';
 import { handlePrismaError } from '../../prisma/prisma.errors';
-
-export interface ItemPosition {
-  itemId: string;
-  sku: string;
-  name: string;
-  quantity: number;
-}
+import { ItemPosition } from './types/itemPosition';
 
 @Injectable()
 export class StoragePositionRepository {

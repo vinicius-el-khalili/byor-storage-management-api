@@ -1,5 +1,5 @@
 import { StorageLocation } from '@prisma/client';
-import { ItemPosition } from '../storagePosition.repository';
+import { ItemPosition } from '../types/itemPosition';
 import { ItemPositionResponseDto } from './ItemPosition.response.dto';
 
 export class LocationPositionResponseDto {
