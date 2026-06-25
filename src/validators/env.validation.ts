@@ -1,15 +1,7 @@
 import { plainToInstance } from 'class-transformer';
-import { IsEnum, IsNumber, IsString, validateSync } from 'class-validator';
-
-enum EnvironmentEnum {
-  Development = 'development',
-  Production = 'production',
-}
+import { IsNumber, IsString, validateSync } from 'class-validator';
 
 class EnvironmentVariables {
-  @IsEnum(EnvironmentEnum)
-  NODE_ENV: EnvironmentEnum;
-
   @IsNumber()
   PORT: number;
 

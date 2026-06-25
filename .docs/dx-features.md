@@ -101,7 +101,7 @@ Documentar trade-offs e não-decisões é o que separa um template de um projeto
 
 - `ConfigModule.forRoot({ validate })` com uma classe `EnvironmentVariables`
   (`class-validator`) — **a aplicação se recusa a subir** se faltar/estiver inválida
-  qualquer env (`DATABASE_URL`, `JWT_SECRET`, `AUTH_*`, `PORT`, `NODE_ENV`).
+  qualquer env (`DATABASE_URL`, `JWT_SECRET`, `AUTH_*`, `PORT`).
   Fail-fast em vez de quebrar em runtime.
 
 ## 12. Testes unitários

@@ -133,5 +133,4 @@ The project currently includes:
 ## Important Notes
 
 - **Port**: Application runs on port 3000 by default
-- **NODE_ENV**: Defaults to `development` in docker-compose.yml
 - **Package Manager**: npm (not yarn or pnpm)

@@ -37,8 +37,6 @@ services:
     ports:
       - "3000:3000"
     env_file: .env
-    environment:
-      - NODE_ENV=development
     networks:
       - app_network
     command: /bin/sh -i
