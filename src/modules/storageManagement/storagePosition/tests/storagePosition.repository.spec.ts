@@ -6,6 +6,7 @@ describe('StoragePositionRepository', () => {
   let repository: StoragePositionRepository;
   let prisma: {
     storageItem: { findMany: jest.Mock };
+    storageLocation: { findMany: jest.Mock };
     storageMovement: { aggregate: jest.Mock; groupBy: jest.Mock };
     $transaction: jest.Mock;
   };
@@ -16,6 +17,7 @@ describe('StoragePositionRepository', () => {
   beforeEach(() => {
     prisma = {
       storageItem: { findMany: jest.fn() },
+      storageLocation: { findMany: jest.fn() },
       storageMovement: { aggregate: jest.fn(), groupBy: jest.fn() },
       $transaction: jest.fn(),
     };
@@ -95,6 +97,61 @@ describe('StoragePositionRepository', () => {
 
       try {
         await repository.getLocationPositions(LOCATION_ID);
+        fail('should have thrown');
+      } catch (e) {
+        expect(e).toBeInstanceOf(HttpException);
+        expect((e as HttpException).getStatus()).toBe(
+          HttpStatus.FAILED_DEPENDENCY,
+        );
+      }
+    });
+  });
+
+  describe('getItemPositions', () => {
+    const locations = [
+      { id: 'loc-1', code: 'WH-001', name: 'Main Warehouse' },
+      { id: 'loc-2', code: 'STORE-001', name: 'Storefront' },
+      { id: 'loc-3', code: 'WH-002', name: 'Secondary Warehouse' },
+    ];
+
+    it('returns the item net quantity at every location, including zero positions', async () => {
+      prisma.$transaction.mockResolvedValue([
+        locations,
+        [
+          { destinationLocationId: 'loc-1', _sum: { quantity: 100 } },
+          { destinationLocationId: 'loc-2', _sum: { quantity: 30 } },
+        ],
+        [{ originLocationId: 'loc-1', _sum: { quantity: 30 } }],
+      ]);
+
+      await expect(repository.getItemPositions(ITEM_ID)).resolves.toEqual([
+        {
+          locationId: 'loc-1',
+          code: 'WH-001',
+          name: 'Main Warehouse',
+          quantity: 70,
+        },
+        {
+          locationId: 'loc-2',
+          code: 'STORE-001',
+          name: 'Storefront',
+          quantity: 30,
+        },
+        {
+          locationId: 'loc-3',
+          code: 'WH-002',
+          name: 'Secondary Warehouse',
+          quantity: 0,
+        },
+      ]);
+    });
+
+    it('maps database failures to an HttpException', async () => {
+      jest.spyOn(Logger.prototype, 'error').mockImplementation(() => undefined);
+      prisma.$transaction.mockRejectedValue(new Error('db down'));
+
+      try {
+        await repository.getItemPositions(ITEM_ID);
         fail('should have thrown');
       } catch (e) {
         expect(e).toBeInstanceOf(HttpException);
