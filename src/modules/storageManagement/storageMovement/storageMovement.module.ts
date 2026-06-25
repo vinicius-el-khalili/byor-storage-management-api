@@ -3,7 +3,6 @@ import { PrismaModule } from '../../prisma/prisma.module';
 import { StorageItemModule } from '../storageItem/storageItem.module';
 import { StorageLocationModule } from '../storageLocation/storageLocation.module';
 import { StoragePositionModule } from '../storagePosition/storagePosition.module';
-import { StorageMovementValidationService } from './services/storageMovementValidation.service';
 import { StorageMovementService } from './services/storageMovement.service';
 import { CreateInboundMovementService } from './services/createInboundMovement.service';
 import { CreateOutboundMovementService } from './services/createOutboundMovement.service';
@@ -19,16 +18,11 @@ import { StorageMovementController } from './storageMovement.controller';
   ],
   controllers: [StorageMovementController],
   providers: [
-    StorageMovementValidationService,
     StorageMovementService,
     CreateInboundMovementService,
     CreateOutboundMovementService,
     StorageMovementRepository,
   ],
-  exports: [
-    StorageMovementValidationService,
-    StorageMovementService,
-    StorageMovementRepository,
-  ],
+  exports: [StorageMovementService, StorageMovementRepository],
 })
 export class StorageMovementModule {}
