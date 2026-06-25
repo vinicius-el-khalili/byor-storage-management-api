@@ -3,16 +3,11 @@ import { StorageLocation } from '@prisma/client';
 import { StorageLocationRepository } from './storageLocation.repository';
 import { CreateStorageLocationRequestDto } from './dtos/CreateStorageLocation.request.dto';
 import { UpdateStorageLocationRequestDto } from './dtos/UpdateStorageLocation.request.dto';
-import { StoragePositionService } from '../storagePosition/storagePosition.service';
-import { ItemPosition } from '../storagePosition/types/itemPosition';
 import { rethrowAsHttpException } from '../../common/rethrowAsHttpException/rethrowAsHttpException';
 
 @Injectable()
 export class StorageLocationService {
-  constructor(
-    private repository: StorageLocationRepository,
-    private positionService: StoragePositionService,
-  ) {}
+  constructor(private repository: StorageLocationRepository) {}
 
   async findAll(): Promise<StorageLocation[]> {
     try {
@@ -90,26 +85,6 @@ export class StorageLocationService {
       rethrowAsHttpException({
         error,
         message: 'Failed to update StorageLocation',
-        status: HttpStatus.FAILED_DEPENDENCY,
-        preserveOriginalStatus: true,
-      });
-    }
-  }
-
-  async getLocationPositions(
-    id: string,
-  ): Promise<{ location: StorageLocation; items: ItemPosition[] }> {
-    try {
-      const location = await this.repository.findById(id);
-      if (!location) {
-        throw new NotFoundException(`StorageLocation with id ${id} not found`);
-      }
-      const items = await this.positionService.getLocationPositions(id);
-      return { location, items };
-    } catch (error) {
-      rethrowAsHttpException({
-        error,
-        message: 'Failed to get StorageLocation positions',
         status: HttpStatus.FAILED_DEPENDENCY,
         preserveOriginalStatus: true,
       });

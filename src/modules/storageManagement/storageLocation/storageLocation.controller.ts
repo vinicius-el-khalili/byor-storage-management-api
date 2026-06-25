@@ -11,7 +11,6 @@ import { StorageLocationService } from './storageLocation.service';
 import { CreateStorageLocationRequestDto } from './dtos/CreateStorageLocation.request.dto';
 import { UpdateStorageLocationRequestDto } from './dtos/UpdateStorageLocation.request.dto';
 import { StorageLocationResponseDto } from './dtos/StorageLocation.response.dto';
-import { LocationPositionResponseDto } from '../storagePosition/dtos/LocationPosition.response.dto';
 
 @Controller('storage-locations')
 export class StorageLocationController {
@@ -47,14 +46,6 @@ export class StorageLocationController {
   ): Promise<StorageLocationResponseDto> {
     const location = await this.service.findById(id);
     return new StorageLocationResponseDto(location);
-  }
-
-  @Get(':id/position')
-  async getPositions(
-    @Param('id', ParseUUIDPipe) id: string,
-  ): Promise<LocationPositionResponseDto> {
-    const { location, items } = await this.service.getLocationPositions(id);
-    return new LocationPositionResponseDto(location, items);
   }
 
   @Patch(':id')

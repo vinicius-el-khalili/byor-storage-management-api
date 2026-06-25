@@ -1,8 +1,9 @@
 import { HttpStatus, Injectable } from '@nestjs/common';
-import { StorageItem } from '@prisma/client';
+import { StorageItem, StorageLocation } from '@prisma/client';
 import { rethrowAsHttpException } from '../../common/rethrowAsHttpException/rethrowAsHttpException';
 import { StoragePositionRepository } from './storagePosition.repository';
 import { StorageItemService } from '../storageItem/storageItem.service';
+import { StorageLocationService } from '../storageLocation/storageLocation.service';
 import { ItemPosition } from './types/itemPosition';
 import { ItemPositionByLocation } from './types/itemPositionByLocation';
 
@@ -11,6 +12,7 @@ export class StoragePositionService {
   constructor(
     private repository: StoragePositionRepository,
     private itemService: StorageItemService,
+    private locationService: StorageLocationService,
   ) {}
 
   async getItemPositionAtLocation(
@@ -32,9 +34,13 @@ export class StoragePositionService {
     }
   }
 
-  async getLocationPositions(locationId: string): Promise<ItemPosition[]> {
+  async getLocationPositions(
+    locationId: string,
+  ): Promise<{ location: StorageLocation; items: ItemPosition[] }> {
     try {
-      return await this.repository.getLocationPositions(locationId);
+      const location = await this.locationService.findById(locationId);
+      const items = await this.repository.getLocationPositions(locationId);
+      return { location, items };
     } catch (error) {
       rethrowAsHttpException({
         error,
