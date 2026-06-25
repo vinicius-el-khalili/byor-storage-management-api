@@ -23,6 +23,15 @@ export class StoragePositionController {
     return new ItemPositionsResponseDto(item, locations);
   }
 
+  @Get('locations')
+  async getAllLocationPositions(): Promise<LocationPositionResponseDto[]> {
+    const results = await this.service.getAllLocationPositions();
+    return results.map(
+      (result) =>
+        new LocationPositionResponseDto(result.location, result.items),
+    );
+  }
+
   @Get('locations/:locationId')
   async getLocationPositions(
     @Param('locationId', ParseUUIDPipe) locationId: string,

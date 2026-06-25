@@ -11,6 +11,7 @@ describe('StoragePositionService', () => {
     getItemPositions: jest.Mock;
     getAllItemPositions: jest.Mock;
     getLocationPositions: jest.Mock;
+    getAllLocationPositions: jest.Mock;
   };
   let itemService: { findById: jest.Mock };
   let locationService: { findById: jest.Mock };
@@ -54,6 +55,7 @@ describe('StoragePositionService', () => {
       getItemPositions: jest.fn(),
       getAllItemPositions: jest.fn(),
       getLocationPositions: jest.fn(),
+      getAllLocationPositions: jest.fn(),
     };
     itemService = { findById: jest.fn() };
     locationService = { findById: jest.fn() };
@@ -185,6 +187,33 @@ describe('StoragePositionService', () => {
         expect(e).toBeInstanceOf(HttpException);
         expect((e as HttpException).message).toBe(
           'Failed to get location positions | boom',
+        );
+        expect((e as HttpException).getStatus()).toBe(
+          HttpStatus.INTERNAL_SERVER_ERROR,
+        );
+      }
+    });
+  });
+
+  describe('getAllLocationPositions', () => {
+    it('returns all locations with their positions from the repository', async () => {
+      const all = [{ location, items }];
+      repository.getAllLocationPositions.mockResolvedValue(all);
+
+      await expect(service.getAllLocationPositions()).resolves.toEqual(all);
+      expect(locationService.findById).not.toHaveBeenCalled();
+    });
+
+    it('rethrows repository failures with context', async () => {
+      repository.getAllLocationPositions.mockRejectedValue(new Error('boom'));
+
+      try {
+        await service.getAllLocationPositions();
+        fail('should have thrown');
+      } catch (e) {
+        expect(e).toBeInstanceOf(HttpException);
+        expect((e as HttpException).message).toBe(
+          'Failed to list location positions | boom',
         );
         expect((e as HttpException).getStatus()).toBe(
           HttpStatus.INTERNAL_SERVER_ERROR,

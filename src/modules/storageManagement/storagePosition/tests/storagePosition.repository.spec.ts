@@ -255,4 +255,78 @@ describe('StoragePositionRepository', () => {
       }
     });
   });
+
+  describe('getAllLocationPositions', () => {
+    const items = [
+      { id: 'item-1', sku: 'SKU-001', name: 'Widget' },
+      { id: 'item-2', sku: 'SKU-002', name: 'Gadget' },
+    ];
+    const locations = [
+      { id: 'loc-1', code: 'WH-001', name: 'Main Warehouse' },
+      { id: 'loc-2', code: 'STORE-001', name: 'Storefront' },
+    ];
+
+    it('returns every location with each item quantity, including zeros', async () => {
+      prisma.$transaction.mockResolvedValue([
+        items,
+        locations,
+        [
+          {
+            itemId: 'item-1',
+            destinationLocationId: 'loc-1',
+            _sum: { quantity: 100 },
+          },
+          {
+            itemId: 'item-1',
+            destinationLocationId: 'loc-2',
+            _sum: { quantity: 30 },
+          },
+          {
+            itemId: 'item-2',
+            destinationLocationId: 'loc-1',
+            _sum: { quantity: 50 },
+          },
+        ],
+        [
+          {
+            itemId: 'item-1',
+            originLocationId: 'loc-1',
+            _sum: { quantity: 30 },
+          },
+        ],
+      ]);
+
+      await expect(repository.getAllLocationPositions()).resolves.toEqual([
+        {
+          location: locations[0],
+          items: [
+            { itemId: 'item-1', sku: 'SKU-001', name: 'Widget', quantity: 70 },
+            { itemId: 'item-2', sku: 'SKU-002', name: 'Gadget', quantity: 50 },
+          ],
+        },
+        {
+          location: locations[1],
+          items: [
+            { itemId: 'item-1', sku: 'SKU-001', name: 'Widget', quantity: 30 },
+            { itemId: 'item-2', sku: 'SKU-002', name: 'Gadget', quantity: 0 },
+          ],
+        },
+      ]);
+    });
+
+    it('maps database failures to an HttpException', async () => {
+      jest.spyOn(Logger.prototype, 'error').mockImplementation(() => undefined);
+      prisma.$transaction.mockRejectedValue(new Error('db down'));
+
+      try {
+        await repository.getAllLocationPositions();
+        fail('should have thrown');
+      } catch (e) {
+        expect(e).toBeInstanceOf(HttpException);
+        expect((e as HttpException).getStatus()).toBe(
+          HttpStatus.FAILED_DEPENDENCY,
+        );
+      }
+    });
+  });
 });
