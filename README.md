@@ -31,16 +31,13 @@ cp .env.example .env
 docker compose up
 ```
 
-
 Isso builda a API, sobe o PostgreSQL, aplica migrações, popula dados de
 exemplo e serve a aplicação.
 
-Uma vez carregado, a API pode ser acessada nas seguintes URLs:
+Uma vez carregada, a API pode ser acessada nas seguintes URLs:
 
 - **API** → http://localhost:3000
 - **Documentação no Swagger** → http://localhost:3000/swagger
-- **PostgreSQL** → postgresql://postgres:postgres@localhost:5432/postgres 
-
 
 ## Autenticação
 A API é protegida via autenticação JWT. Para obter um token de autenticação, utilize a seguinte rota e credenciais:
@@ -77,7 +74,7 @@ Caso prefira acessar o ambiente de desenvolvimento sem o DevContainers, a build 
 docker compose -f docker-compose.dev.yml up -d
 ```
 
-Em seguida, acesse o shell do container para operar o ambiente com os mesmos comandos acima (`npm run start:dev`, `npm run seed`, etc.):
+Em seguida, acesse o shell do container para operar o ambiente com os mesmos comandos acima:
 
 ```bash
 docker compose -f docker-compose.dev.yml exec app sh
