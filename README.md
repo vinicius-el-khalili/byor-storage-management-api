@@ -2,9 +2,9 @@
 
 Este projeto é um case para o desafio técnico BYOR da Infleet.
 
-O projeto consiste em uma API REST que registra movimentos de estoque dentro de uma modelagem simplificada com caráter de POC.
+O projeto consiste em uma API REST que opera movimentos de estoque dentro de uma modelagem simplificada do domínio de estoque.
 
-A API permite registrar e operar itens, locais e movimentos de estoque, assim como calcular dinamicamente a posição de estoque (_quantas unidades do item X estão no estoque Y_) de itens e locais de estoque.
+A API permite cadastrar, consultar e movimentar itens entre diferentes locais de estoque, assim como calcular dinamicamente a posição de estoque (_quantas unidades do item X estão no estoque Y_) de itens e locais de estoque.
 
 
 ## Stack
