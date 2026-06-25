@@ -6,7 +6,10 @@ import { StorageItemService } from '../../storageItem/storageItem.service';
 
 describe('StoragePositionService', () => {
   let service: StoragePositionService;
-  let repository: { getItemPositions: jest.Mock };
+  let repository: {
+    getItemPositions: jest.Mock;
+    getAllItemPositions: jest.Mock;
+  };
   let itemService: { findById: jest.Mock };
 
   const ITEM_ID = '11111111-1111-1111-1111-111111111111';
@@ -30,7 +33,10 @@ describe('StoragePositionService', () => {
   ];
 
   beforeEach(() => {
-    repository = { getItemPositions: jest.fn() };
+    repository = {
+      getItemPositions: jest.fn(),
+      getAllItemPositions: jest.fn(),
+    };
     itemService = { findById: jest.fn() };
     service = new StoragePositionService(
       repository as unknown as StoragePositionRepository,
@@ -80,6 +86,33 @@ describe('StoragePositionService', () => {
         expect(e).toBeInstanceOf(HttpException);
         expect((e as HttpException).message).toBe(
           'Failed to get item positions | boom',
+        );
+        expect((e as HttpException).getStatus()).toBe(
+          HttpStatus.INTERNAL_SERVER_ERROR,
+        );
+      }
+    });
+  });
+
+  describe('getAllItemPositions', () => {
+    it('returns all items with their positions from the repository', async () => {
+      const all = [{ item, locations }];
+      repository.getAllItemPositions.mockResolvedValue(all);
+
+      await expect(service.getAllItemPositions()).resolves.toEqual(all);
+      expect(itemService.findById).not.toHaveBeenCalled();
+    });
+
+    it('rethrows repository failures with context', async () => {
+      repository.getAllItemPositions.mockRejectedValue(new Error('boom'));
+
+      try {
+        await service.getAllItemPositions();
+        fail('should have thrown');
+      } catch (e) {
+        expect(e).toBeInstanceOf(HttpException);
+        expect((e as HttpException).message).toBe(
+          'Failed to list item positions | boom',
         );
         expect((e as HttpException).getStatus()).toBe(
           HttpStatus.INTERNAL_SERVER_ERROR,

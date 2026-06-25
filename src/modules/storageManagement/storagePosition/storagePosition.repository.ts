@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+import { StorageItem } from '@prisma/client';
 import { PrismaService } from '../../prisma/prisma.service';
 import { handlePrismaError } from '../../prisma/prisma.errors';
 import { ItemPosition } from './types/itemPosition';
@@ -104,6 +105,57 @@ export class StoragePositionRepository {
         quantity:
           (inByLocation.get(location.id) ?? 0) -
           (outByLocation.get(location.id) ?? 0),
+      }));
+    } catch (error) {
+      handlePrismaError(error, this.entityName);
+    }
+  }
+
+  async getAllItemPositions(): Promise<
+    { item: StorageItem; locations: ItemPositionByLocation[] }[]
+  > {
+    try {
+      const [items, locations, incoming, outgoing] =
+        await this.prisma.$transaction([
+          this.prisma.storageItem.findMany(),
+          this.prisma.storageLocation.findMany(),
+          this.prisma.storageMovement.groupBy({
+            by: ['itemId', 'destinationLocationId'],
+            _sum: { quantity: true },
+            where: { destinationLocationId: { not: null } },
+            orderBy: [{ itemId: 'asc' }, { destinationLocationId: 'asc' }],
+          }),
+          this.prisma.storageMovement.groupBy({
+            by: ['itemId', 'originLocationId'],
+            _sum: { quantity: true },
+            where: { originLocationId: { not: null } },
+            orderBy: [{ itemId: 'asc' }, { originLocationId: 'asc' }],
+          }),
+        ]);
+
+      const inByCell = new Map(
+        incoming.map((row) => [
+          `${row.itemId}|${row.destinationLocationId}`,
+          row._sum?.quantity ?? 0,
+        ]),
+      );
+      const outByCell = new Map(
+        outgoing.map((row) => [
+          `${row.itemId}|${row.originLocationId}`,
+          row._sum?.quantity ?? 0,
+        ]),
+      );
+
+      return items.map((item) => ({
+        item,
+        locations: locations.map((location) => ({
+          locationId: location.id,
+          code: location.code,
+          name: location.name,
+          quantity:
+            (inByCell.get(`${item.id}|${location.id}`) ?? 0) -
+            (outByCell.get(`${item.id}|${location.id}`) ?? 0),
+        })),
       }));
     } catch (error) {
       handlePrismaError(error, this.entityName);

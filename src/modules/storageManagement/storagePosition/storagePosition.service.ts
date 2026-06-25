@@ -61,4 +61,19 @@ export class StoragePositionService {
       });
     }
   }
+
+  async getAllItemPositions(): Promise<
+    { item: StorageItem; locations: ItemPositionByLocation[] }[]
+  > {
+    try {
+      return await this.repository.getAllItemPositions();
+    } catch (error) {
+      rethrowAsHttpException({
+        error,
+        message: 'Failed to list item positions',
+        status: HttpStatus.FAILED_DEPENDENCY,
+        preserveOriginalStatus: true,
+      });
+    }
+  }
 }
