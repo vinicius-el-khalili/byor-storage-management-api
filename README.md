@@ -1,69 +1,131 @@
-# Infleet — Storage Management API
+# Desafio BYOR - API de Gestão de Estoque
 
-NestJS REST API for inventory management: register stock movements (inbound,
-outbound, transfer) over an append-only ledger and query derived stock positions.
+Este projeto é um case para o desafio técnico BYOR da Infleet.
 
-Domain rules and design decisions live in [`.docs/business-rules.md`](.docs/business-rules.md).
+O projeto consiste em uma API REST que registra movimentos de estoque dentro de uma modelagem simplificada com caráter de POC.
 
-## Run it (Docker)
+A API permite registrar e operar itens, locais e movimentos de estoque, assim como calcular dinamicamente a posição de estoque (_quantas unidades do item X estão no estoque Y_) de itens e locais de estoque.
 
-Requires only Docker. One-time env setup, then a single command:
 
+## Stack
+
+- **Docker**
+- **NestJS 11** + **TypeScript**
+- **Prisma 7** sobre **PostgreSQL**
+- **Jest** (testes unitários)
+- **Swagger/OpenAPI** (documentação interativa)
+- **Pino** (logs estruturados)
+
+
+## Como rodar o projeto
+
+O projeto é 100% dockerizado. Para subir o ambiente, basta rodar os seguintes comandos no diretório do repositório:
+
+1. Copiar as variáveis de ambiente do arquivo de exemplo:
 ```bash
 cp .env.example .env
-docker compose up --build
 ```
 
-This builds the API, starts PostgreSQL, applies migrations, seeds sample data, and
-serves the API. When it's up:
-
-- **API**: http://localhost:3000
-- **Swagger UI**: http://localhost:3000/swagger
-
-The seed loads two locations (`WH-001`, `STORE-001`), two items (`SKU-001` Widget,
-`SKU-002` Gadget) and a few movements, so the position endpoints return data
-immediately. Seeding is idempotent and controlled by `SEED_ON_START` (set in
-`docker-compose.yml`); migrations always run on boot.
-
-## Key endpoints
-
-- `POST /storage-items`, `POST /storage-locations` — register items / locations
-- `POST /storage-movements/{inbound|outbound|transfer}` — record a movement
-- `GET /storage-positions/items/:itemId` — an item's position across all locations
-- `GET /storage-positions/locations/:locationId` — a location's position across all items
-- `GET /storage-positions/items` · `GET /storage-positions/locations` — full snapshots
-
-## Authentication
-
-Auth is JWT-based. Get a token, then send it as `Authorization: Bearer <token>`
-(or use **Authorize** in Swagger):
-
+2. Subir os containers do projeto:
 ```bash
-curl -X POST http://localhost:3000/auth/login \
-  -H 'Content-Type: application/json' \
-  -d '{"username":"admin","password":"admin"}'
+docker compose up
 ```
 
-Credentials come from `.env` (`AUTH_USERNAME` / `AUTH_PASSWORD`).
 
-## Development (Dev Container)
+Isso builda a API, sobe o PostgreSQL, aplica migrações, popula dados de
+exemplo e serve a aplicação.
 
-Day-to-day development runs inside a VS Code Dev Container (hot reload, full toolchain):
+Uma vez carregado, a API pode ser acessada nas seguintes URLs:
 
-1. Open the project in VS Code → `Dev Containers: Reopen in Container` (uses
-   `docker-compose.dev.yml`).
-2. In the container terminal:
+- **API** → http://localhost:3000
+- **Documentação no Swagger** → http://localhost:3000/swagger
+- **PostgreSQL** → postgresql://postgres:postgres@postgres:5432/postgres 
 
-```bash
-npm run start:dev   # watch mode
-npm run seed        # populate sample data
-npm test            # unit tests
-npm run lint
+
+## Autenticação
+A API é protegida via autenticação JWT. Para obter um token de autenticação, utilize a seguinte rota e credenciais:
+```
+http://localhost:3000/auth/login
+username: admin
+password: admin
+```
+Caso queira acessar o banco de dados diretamente pela sua ferramenta de escolha, o mesmo estará acessível em:
+
+```
+postgresql://postgres:postgres@postgres:5432/postgres
+username: postgres
+password: postgres
 ```
 
-## Tests
+## Ambiente de desenvolvimento via DevContainers
+
+Além da build principal, o projeto também conta com um ambiente de desenvolvimento via [DevContainers](https://marketplace.visualstudio.com/items?itemName=ms-vscode-remote.remote-containers), extensão do VSCode para desenvolvimento em ambiente dockerizado.
+
+Uma vez no container, você pode operar o ambiente de desenvolvimento com alguns comandos:
 
 ```bash
-npm test            # unit
-npm run test:cov    # coverage
+npm run start:dev   # API em watch mode
+npm run seed        # popula dados de exemplo
+npm test            # testes unitários
+npm run lint        # lint
+npm run lint:fix    # lint fix
+```
+
+Caso prefira acessar o ambiente de desenvolvimento sem o DevContainers, a build de desenvolvimento pode ser construída via Docker
+
+```bash
+docker compose -f docker-compose.dev.yml up -d
+```
+
+## Modelo de domínio
+
+Neste projeto, foram utilizadas três entidades do banco para representar uma modelagem simplificada de um domínio de estoque, com operações fundametais básicas em qualquer sistema de estoque:
+
+- **Itens de estoque**, representados pela tabela `StorageItem`
+- **Locais de estoque**, representados pela tabela `StorageLocation`
+- **Movimentos de estoque**, representados pela tabela `StorageMovement`
+
+![alt text](.docs/img/image.png)
+
+Cada movimento representa a circulação de um único item com uma dada quantidade, transitando entre locais de estoque através de três tipos de movimentação:
+
+- **Inbound**: Entrada de itens em um local de estoque, vindos de um ambiente externo ao sistema (_ex.: compra de material_).
+- **Outbound**: Saída de itens de um local de estoque, para um ambiente externo (_ex: venda de material_).
+- **Transference**: Transferência de itens entre dois locais de estoque registrados no sistema.
+
+Além dessas entidades, há também o cálculo dinâmico da **posição de estoque** de itens e locais, inferida por iteração sobre todos os movimentos de estoque registrados, sem representação direta no banco de dados.
+
+## Endpoints principais
+
+Segue abaixo uma lista das rotas expostas no projeto. Para mais detalhes, acesse a [documentação no Swagger](http://localhost:3000/swagger/).
+```
+Auth
+POST /auth/login
+
+StorageItem
+GET /storage-items
+POST /storage-items
+GET /storage-items/sku/{sku}
+GET /storage-items/{id}
+PATCH /storage-items/{id}
+
+StorageLocation
+GET /storage-locations
+POST /storage-locations
+GET /storage-locations/code/{code}
+GET /storage-locations/{id}
+PATCH /storage-locations/{id}
+
+StorageMovement
+GET /storage-movements
+POST /storage-movements/inbound
+POST /storage-movements/outbound
+POST /storage-movements/transfer
+GET /storage-movements/{id}
+
+StoragePosition
+GET /storage-positions/items
+GET /storage-positions/items/{itemId}
+GET /storage-positions/locations
+GET /storage-positions/locations/{locationId}
 ```
