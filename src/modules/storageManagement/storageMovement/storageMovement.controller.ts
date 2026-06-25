@@ -9,9 +9,11 @@ import {
 import { StorageMovementService } from './services/storageMovement.service';
 import { CreateInboundMovementService } from './services/createInboundMovement.service';
 import { CreateOutboundMovementService } from './services/createOutboundMovement.service';
+import { CreateTransferMovementService } from './services/createTransferMovement.service';
 import { StorageMovementResponseDto } from './dtos/StorageMovement.response.dto';
 import { CreateInboundMovementRequestDto } from './dtos/CreateInboundMovement.request.dto';
 import { CreateOutboundMovementRequestDto } from './dtos/CreateOutboundMovement.request.dto';
+import { CreateTransferMovementRequestDto } from './dtos/CreateTransferMovement.request.dto';
 
 @Controller('storage-movements')
 export class StorageMovementController {
@@ -19,6 +21,7 @@ export class StorageMovementController {
     private service: StorageMovementService,
     private createInboundMovementService: CreateInboundMovementService,
     private createOutboundMovementService: CreateOutboundMovementService,
+    private createTransferMovementService: CreateTransferMovementService,
   ) {}
 
   @Get()
@@ -42,6 +45,14 @@ export class StorageMovementController {
     @Body() dto: CreateOutboundMovementRequestDto,
   ): Promise<StorageMovementResponseDto> {
     const movement = await this.createOutboundMovementService.create(dto);
+    return new StorageMovementResponseDto(movement);
+  }
+
+  @Post('transfer')
+  async createTransfer(
+    @Body() dto: CreateTransferMovementRequestDto,
+  ): Promise<StorageMovementResponseDto> {
+    const movement = await this.createTransferMovementService.create(dto);
     return new StorageMovementResponseDto(movement);
   }
 
