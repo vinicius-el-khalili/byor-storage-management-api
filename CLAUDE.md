@@ -63,12 +63,11 @@ npm run seed
 ```
 src/
   ├── main.ts              # Entry point (Swagger + global ValidationPipe)
-  ├── app.module.ts        # Root module (Pino, Prisma, Example)
+  ├── app.module.ts        # Root module (Pino, Prisma, storage modules, Auth)
   └── modules/
       ├── prisma/          # PrismaService + prisma.errors.ts (handlePrismaError)
       ├── common/          # Shared utils (rethrowAsHttpException)
       ├── auth/            # Global JWT guard (APP_GUARD); @Public() bypasses it
-      ├── example/         # Reference CRUD module (Controller → Service → Repository)
       └── storageManagement/
           ├── storageItem/      # CRUD (PATCH edits name only)
           ├── storageLocation/  # CRUD (PATCH edits name only)
