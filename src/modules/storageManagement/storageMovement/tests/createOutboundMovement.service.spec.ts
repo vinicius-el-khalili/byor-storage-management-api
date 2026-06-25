@@ -84,7 +84,7 @@ describe('CreateOutboundMovementService', () => {
       expect(e).toBeInstanceOf(HttpException);
       expect((e as HttpException).getStatus()).toBe(HttpStatus.NOT_FOUND);
       expect((e as HttpException).message).toBe(
-        `Failed to create outbound movement | Failed to validate inbound movement | StorageLocation with id ${LOCATION_ID} not found`,
+        `Failed to create outbound movement | Failed to validate outbound movement | StorageLocation with id ${LOCATION_ID} not found`,
       );
     }
     expect(itemService.findById).not.toHaveBeenCalled();
@@ -104,7 +104,7 @@ describe('CreateOutboundMovementService', () => {
       expect(e).toBeInstanceOf(HttpException);
       expect((e as HttpException).getStatus()).toBe(HttpStatus.NOT_FOUND);
       expect((e as HttpException).message).toBe(
-        `Failed to create outbound movement | Failed to validate inbound movement | StorageItem with id ${ITEM_ID} not found`,
+        `Failed to create outbound movement | Failed to validate outbound movement | StorageItem with id ${ITEM_ID} not found`,
       );
     }
     expect(repository.findByIdempotencyKey).not.toHaveBeenCalled();
@@ -123,7 +123,7 @@ describe('CreateOutboundMovementService', () => {
       expect(e).toBeInstanceOf(HttpException);
       expect((e as HttpException).getStatus()).toBe(HttpStatus.CONFLICT);
       expect((e as HttpException).message).toBe(
-        'Failed to create outbound movement | Failed to validate inbound movement | A storageMovement with idempotencyKey key-1 already exists',
+        'Failed to create outbound movement | Failed to validate outbound movement | A storageMovement with idempotencyKey key-1 already exists',
       );
     }
     expect(positionService.getItemPositionAtLocation).not.toHaveBeenCalled();
@@ -143,7 +143,7 @@ describe('CreateOutboundMovementService', () => {
       expect(e).toBeInstanceOf(HttpException);
       expect((e as HttpException).getStatus()).toBe(HttpStatus.CONFLICT);
       expect((e as HttpException).message).toBe(
-        `Failed to create outbound movement | Failed to validate inbound movement | Cannot remove 10 unit(s) of item ${ITEM_ID} from location ${LOCATION_ID}: only 5 in stock`,
+        `Failed to create outbound movement | Failed to validate outbound movement | Cannot remove 10 unit(s) of item ${ITEM_ID} from location ${LOCATION_ID}: only 5 in stock`,
       );
     }
     expect(repository.create).not.toHaveBeenCalled();
