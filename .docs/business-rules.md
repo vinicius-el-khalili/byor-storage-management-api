@@ -29,6 +29,8 @@ Três entidades + um enum (ver `prisma/schema.prisma`):
   `idempotencyKey` (único).
 - **StorageMovementType** — `INBOUND` | `OUTBOUND` | `TRANSFER`.
 
+Todas as tabelas carregam `createdAt`/`updatedAt`.
+
 Um movimento move **um item** (não é documento multi-item) entre uma **origem** e um
 **destino**, qualquer um deles podendo ser nulo. O lado `null` representa a **fronteira
 do sistema** (o "mundo de fora": fornecedor, cliente, consumo).
@@ -50,6 +52,9 @@ zero risco de divergência saldo↔ledger. No volume de uma POC, `SUM` basta. Ma
 um saldo (projeção mantida transacionalmente) é o **caminho de produção** (§7), não o
 estado atual.
 
+A leitura vive no módulo `storagePosition` — um **read model sem entidade própria**
+(deriva 100% do ledger), exposto por rotas de consulta (§5).
+
 ### 3.2 Movimento é append-only (ledger)
 Movimentos **nunca** são editados ou deletados. São a fonte da verdade e a trilha de
 auditoria. Correções se fazem com **movimento compensatório** (§6.1).
@@ -57,10 +62,10 @@ auditoria. Correções se fazem com **movimento compensatório** (§6.1).
 ### 3.3 `type` é denormalização controlada
 O `type` é **derivável** da presença de origem/destino, mas é **armazenado de
 propósito** — padrão conhecido de ERP (redundância intencional). Ganhos: contrato de
-API explícito (o cliente declara a intenção) e âncora de validação. Custo: uma
-invariante que garante que `type` nunca contradiz origem/destino (§4.1). A defesa:
-*"denormalizo o type para ancorar validação e contrato; a consistência é garantida no
-write path."*
+API explícito (o cliente declara a intenção pela rota que escolhe) e âncora de
+modelagem. Custo: uma invariante que garante que `type` nunca contradiz origem/destino
+(§4.1) — garantida **por construção** nos endpoints por tipo, não por um validador
+genérico.
 
 ### 3.4 `quantity` é magnitude positiva
 A direção vem do `type`/locais (origem subtrai, destino soma), **não** do sinal do
@@ -70,7 +75,7 @@ número. Logo `quantity > 0` sempre. Inteiro (sem unidade de medida decimal nest
 
 ## 4. Regras de negócio / invariantes
 
-### 4.1 Coerência type ↔ origem/destino (write path)
+### 4.1 Coerência type ↔ origem/destino
 
 | `type` | origem | destino | Efeito na posição |
 |---|---|---|---|
@@ -81,36 +86,74 @@ número. Logo `quantity > 0` sempre. Inteiro (sem unidade de medida decimal nest
 Regra única para lembrar: **destino sempre soma, origem sempre subtrai**; o lado `null`
 não afeta nenhuma posição.
 
+**Como é garantido (implementação):** não existe um validador genérico de coerência.
+Cada tipo tem seu **endpoint/serviço dedicado** (§5) que monta o payload com
+`type`/origem/destino fixos — a coerência é **por construção**, não por checagem em
+runtime. O cliente nunca informa `type`; ele vem da rota. A única regra cruzada que
+ainda precisa de checagem explícita é a do `TRANSFER`: origem ≠ destino → **400**.
+
 ### 4.2 Não-negatividade
 Uma `OUTBOUND` ou `TRANSFER` **não pode** deixar a posição da **origem** negativa.
-Verificado no write path: soma-se a posição atual da origem dentro da transação e
-rejeita-se (conflito) se a operação a tornaria negativa. *(Não é expressável como
-`CHECK` no schema, pois a posição é um `SUM` derivado — vive na lógica de escrita.)*
+Verificado no **serviço de criação**: lê-se a posição atual da origem (via o read model
+de posição) e rejeita-se com **409 Conflict** se a operação a tornaria negativa. *(Não é
+expressável como `CHECK` no schema, pois a posição é um `SUM` derivado.)*
+
+**Trade-off (POC):** o check e o insert **não são atômicos** — sob concorrência, duas
+saídas simultâneas podem ambas passar no check e furar o saldo. Aceito conscientemente
+no escopo da POC; a guarda atômica (transação serializável ou saldo materializado) é o
+caminho de produção (§8). *(Versão transacional chegou a ser considerada e descartada em
+favor da simplicidade — não re-litigar sem motivo novo.)*
 
 ### 4.3 quantity positiva
 `quantity > 0`. Validado na borda (DTO).
 
 ### 4.4 Idempotência
-Todo movimento carrega uma `idempotencyKey` única. Reenvio com a mesma chave **não**
-cria um movimento duplicado — devolve o resultado do original. *(Em produção, no
-Bifrost, isso vinha da unicidade do documento fiscal; aqui é reproduzido com uma chave
-explícita.)*
+Todo movimento carrega uma `idempotencyKey` única. Reenvio com uma chave **já usada** é
+**rejeitado com 409 Conflict** — o movimento original **não** é recriado e **não** é
+devolvido.
+
+> **Decisão deliberada (diverge da idempotência clássica):** o padrão "idempotency key"
+> normalmente devolve o resultado original no reenvio (replay seguro). Aqui optou-se por
+> **rejeitar a duplicata** explicitamente. É o comportamento escolhido para esta API —
+> **não re-litigar** (já foi decidido; uma versão anterior deste doc dizia "devolve o
+> original", o que **não** reflete mais o código).
+
+A unicidade é garantida pela constraint `unique` no banco; o serviço de criação ainda
+faz um pré-check (`findByIdempotencyKey`) para devolver o 409 cedo. O check+insert não é
+atômico, mas a constraint é a garantia final.
 
 ### 4.5 Integridade referencial
-Um movimento só referencia `item` e `local` existentes. Item/local referenciado por
-movimentos não pode ser deletado (FK protege o histórico). *(Soft-delete via flag
+Um movimento só referencia `item` e `local` existentes. Além da FK (que protege o
+histórico — item/local referenciado por movimentos não pode ser deletado), o serviço de
+criação **pré-verifica** a existência do item e do(s) local(is) e responde **404** com
+mensagem clara quando faltam, em vez de deixar a FK estourar. *(Soft-delete via flag
 `active` foi simplificado para fora — ver §7.)*
 
 ---
 
 ## 5. Operações e como mapeiam no modelo
 
-| Operação | Como |
+Criação de movimento — **um endpoint por tipo** (a rota define o `type`; §4.1):
+
+| Operação | Endpoint | Como |
+|---|---|---|
+| Receber (compra, devolução, produção) | `POST /storage-movements/inbound` | `INBOUND` — `dest` = local, `origin` = null |
+| Dar saída (venda, consumo, perda) | `POST /storage-movements/outbound` | `OUTBOUND` — `origin` = local, `dest` = null |
+| Transferir entre locais | `POST /storage-movements/transfer` | `TRANSFER` — `origin` = A, `dest` = B (registro único) |
+
+Cada criação valida na borda (`quantity > 0`, uuids — §4.3) e no serviço (existência
+§4.5, idempotência §4.4, não-negatividade §4.2 para saída/transferência).
+
+Consulta de posição — `SUM` derivado (§3.1), no `StoragePositionController`:
+
+| Consulta | Endpoint |
 |---|---|
-| Receber (compra, devolução, produção) | `INBOUND` — `dest` = local, `origin` = null |
-| Dar saída (venda, consumo, perda) | `OUTBOUND` — `origin` = local, `dest` = null |
-| Transferir entre locais | `TRANSFER` — `origin` = A, `dest` = B (um único registro, atômico) |
-| Consultar posição | `SUM(quantity)` por `(item, local)` (§3.1) |
+| Posição de um item em todos os locais | `GET /storage-positions/items/:itemId` |
+| Posição de um local com todos os itens | `GET /storage-positions/locations/:locationId` |
+| Snapshot por item / por local | `GET /storage-positions/items` · `/storage-positions/locations` |
+
+As consultas incluem **todos** os pares item×local (mesmo com posição `0`) — filtrar é
+responsabilidade do cliente.
 
 ---
 

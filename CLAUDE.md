@@ -43,6 +43,9 @@ npm run test:cov          # With coverage
 # Linting & formatting
 npm run lint              # Fix ESLint issues
 npm run format            # Format with Prettier
+
+# Seed the database with sample data (idempotent, manual — not coupled to migrations)
+npm run seed
 ```
 
 ## Architecture
@@ -64,17 +67,20 @@ src/
   └── modules/
       ├── prisma/          # PrismaService + prisma.errors.ts (handlePrismaError)
       ├── common/          # Shared utils (rethrowAsHttpException)
-      └── example/         # Reference CRUD module
-          ├── controllers/ # Builds the response DTOs
-          ├── services/    # Business logic; returns entities
-          ├── repositories/# Prisma access; wraps errors via handlePrismaError
-          ├── dtos/        # Request/response DTOs
-          └── tests/       # Unit tests (*.spec.ts)
+      ├── auth/            # Global JWT guard (APP_GUARD); @Public() bypasses it
+      ├── example/         # Reference CRUD module (Controller → Service → Repository)
+      └── storageManagement/
+          ├── storageItem/      # CRUD (PATCH edits name only)
+          ├── storageLocation/  # CRUD (PATCH edits name only)
+          ├── storageMovement/  # Append-only ledger; create-by-type services
+          └── storagePosition/  # Derived position read model (no entity)
 prisma/
   ├── schema.prisma        # Schema
+  ├── seed.ts              # Sample data (npm run seed)
   └── migrations/          # Migration history
 .docs/
-  └── adr/                 # Architecture Decision Records (ADR-0001 … ADR-0006)
+  ├── adr/                 # Architecture Decision Records
+  └── business-rules.md    # Storage domain rules & decisions
 ```
 
 Modules follow a **Controller → Service → Repository** layering. New ones can be scaffolded with:
@@ -93,6 +99,14 @@ nest generate <schematic> <name>
 - In **production**: logs output as JSON (suitable for Datadog, ELK, etc.)
 - Global `LoggerErrorInterceptor` automatically logs all errors
 - Access logs via `Logger` injectable in any service/controller
+
+## Storage Management
+
+Inventory domain under `src/modules/storageManagement/`. **Domain rules live in `.docs/business-rules.md` — read it before changing behavior.**
+
+- **Entities**: `StorageItem` (unique `sku`), `StorageLocation` (unique `code`), `StorageMovement` (append-only ledger: `type`, item, `origin?`, `destination?`, `quantity`, unique `idempotencyKey`). A `null` origin/destination is the system boundary (supplier/customer).
+- **Movements** are created per type — `POST /storage-movements/{inbound|outbound|transfer}` — each with its own service that builds a coherent payload by construction. Create-path rules: referenced item/location must exist; duplicate `idempotencyKey` → **409** (never replays); outbound/transfer cannot drive the origin below zero → **409**. No edit/delete (corrections = compensating movements).
+- **Position is derived, never stored**: `SUM(in) − SUM(out)` over the ledger, in the `storagePosition` module (a read model with no entity), behind `StoragePositionService`. Routes: `GET /storage-positions/items`, `/items/:itemId`, `/storage-positions/locations`, `/locations/:locationId`.
 
 ## Architecture Decision Records (ADRs)
 
@@ -114,8 +128,8 @@ The project currently includes:
 4. ✅ **PostgreSQL + Prisma** — Dockerized PostgreSQL accessed through Prisma 7
 5. ✅ **Response DTO Convention** — Response DTOs are constructed in the **controller**; services and repositories deal in Prisma entities
 6. ✅ **Error handling** — `handlePrismaError` (repository layer) maps Prisma errors to safe HTTP responses and logs the raw cause; `rethrowAsHttpException` (service layer) adds context while preserving the original status. See ADR-0006.
-
-Next features will be configured in appropriate modules as development progresses.
+7. ✅ **Auth** — global JWT guard via `APP_GUARD`; routes opt out with `@Public()`.
+8. ✅ **Storage management** — inventory domain (items, locations, append-only movements, derived position). See section above.
 
 ## Important Notes
 
