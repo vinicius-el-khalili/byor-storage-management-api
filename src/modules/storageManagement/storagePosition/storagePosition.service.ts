@@ -1,11 +1,17 @@
 import { HttpStatus, Injectable } from '@nestjs/common';
+import { StorageItem } from '@prisma/client';
 import { rethrowAsHttpException } from '../../common/rethrowAsHttpException/rethrowAsHttpException';
 import { StoragePositionRepository } from './storagePosition.repository';
+import { StorageItemService } from '../storageItem/storageItem.service';
 import { ItemPosition } from './types/itemPosition';
+import { ItemPositionByLocation } from './types/itemPositionByLocation';
 
 @Injectable()
 export class StoragePositionService {
-  constructor(private repository: StoragePositionRepository) {}
+  constructor(
+    private repository: StoragePositionRepository,
+    private itemService: StorageItemService,
+  ) {}
 
   async getItemPositionAtLocation(
     itemId: string,
@@ -33,6 +39,23 @@ export class StoragePositionService {
       rethrowAsHttpException({
         error,
         message: 'Failed to get location positions',
+        status: HttpStatus.FAILED_DEPENDENCY,
+        preserveOriginalStatus: true,
+      });
+    }
+  }
+
+  async getItemPositions(
+    itemId: string,
+  ): Promise<{ item: StorageItem; locations: ItemPositionByLocation[] }> {
+    try {
+      const item = await this.itemService.findById(itemId);
+      const locations = await this.repository.getItemPositions(itemId);
+      return { item, locations };
+    } catch (error) {
+      rethrowAsHttpException({
+        error,
+        message: 'Failed to get item positions',
         status: HttpStatus.FAILED_DEPENDENCY,
         preserveOriginalStatus: true,
       });
