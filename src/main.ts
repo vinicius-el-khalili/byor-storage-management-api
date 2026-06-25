@@ -21,8 +21,8 @@ async function bootstrap() {
 
   // swagger
   const config = new DocumentBuilder()
-    .setTitle('TestAPI')
-    .setDescription('TestAPI Documentation')
+    .setTitle('Storage Management API')
+    .setDescription('Storage Management API Documentation')
     .setVersion('1.0')
     .addBearerAuth(
       {
