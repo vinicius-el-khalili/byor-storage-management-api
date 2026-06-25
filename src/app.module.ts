@@ -2,7 +2,6 @@ import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { LoggerModule } from 'nestjs-pino';
 import { PrismaModule } from './modules/prisma/prisma.module';
-import { ExampleModule } from './modules/example/example.module';
 import { StorageItemModule } from './modules/storageManagement/storageItem/storageItem.module';
 import { StorageLocationModule } from './modules/storageManagement/storageLocation/storageLocation.module';
 import { StorageMovementModule } from './modules/storageManagement/storageMovement/storageMovement.module';
@@ -25,7 +24,6 @@ import { validate } from './validators/env.validation';
       },
     }),
     PrismaModule,
-    ExampleModule,
     StorageItemModule,
     StorageLocationModule,
     StorageMovementModule,
